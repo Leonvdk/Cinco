@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINCO — PIXEL NOIR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#050505;
+  --surface:#0c0a08;
+  --surface-border:#2a2015;
+  --amber:#ff8c00;
+  --amber-light:#ffaa33;
+  --amber-dim:#7a4400;
+  --crimson:#dc143c;
+  --electric:#4169e1;
+  --text:#f5e6c8;
+  --text-muted:#8a7a62;
+  --muted:#3a3027;
+  --font-pixel:'Silkscreen',cursive;
+  --font-terminal:'VT323',monospace;
+  --font-mono:'Share Tech Mono',monospace;
+}
+
+html{font-size:16px;-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-terminal);
+  font-size:1.125rem;
+  line-height:1.5;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* ── NOISE / GRAIN OVERLAY ── */
+.grain{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;
+  opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:128px 128px;
+  animation:grainShift 0.4s steps(4) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}
+  25%{transform:translate(-2px,1px)}
+  50%{transform:translate(1px,-1px)}
+  75%{transform:translate(-1px,2px)}
+  100%{transform:translate(2px,0)}
+}
+
+/* ── VIGNETTE ── */
+.vignette{
+  position:fixed;inset:0;z-index:9998;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,0.55) 100%);
+  animation:vignettePulse 8s ease-in-out infinite;
+}
+@keyframes vignettePulse{
+  0%,100%{opacity:.9}
+  50%{opacity:1}
+}
+
+/* ── RAIN ── */
+.rain{
+  position:fixed;inset:0;z-index:9997;pointer-events:none;overflow:hidden;
+}
+.rain-drop{
+  position:absolute;
+  width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(255,140,0,0.08),transparent);
+  animation:rainFall linear infinite;
+}
+@keyframes rainFall{
+  0%{transform:translateY(-100vh)}
+  100%{transform:translateY(100vh)}
+}
+
+/* ── CLASSIFIED WATERMARK ── */
+.watermark{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(-35deg);
+  font-family:var(--font-pixel);
+  font-size:clamp(3rem,8vw,7rem);
+  color:var(--crimson);
+  opacity:.025;
+  white-space:nowrap;
+  letter-spacing:.5em;
+  pointer-events:none;
+  z-index:1;
+  user-select:none;
+}
+
+/* ── LAYOUT ── */
+.app{
+  display:flex;
+  min-height:100vh;
+  position:relative;
+  z-index:2;
+}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:240px;
+  flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--surface-border);
+  display:flex;
+  flex-direction:column;
+  padding:1.5rem 0;
+  position:relative;
+}
+.sidebar::after{
+  content:'';
+  position:absolute;
+  right:0;top:0;bottom:0;
+  width:2px;
+  background:linear-gradient(to bottom,transparent,var(--amber-dim),var(--amber),var(--amber-dim),transparent);
+  opacity:.5;
+}
+.sidebar-logo{
+  padding:0 1.25rem;
+  margin-bottom:2.5rem;
+}
+.sidebar-logo h1{
+  font-family:var(--font-pixel);
+  font-size:1.75rem;
+  color:var(--amber);
+  letter-spacing:.15em;
+  text-shadow:0 0 10px rgba(255,140,0,0.4),0 0 30px rgba(255,140,0,0.15);
+}
+.sidebar-logo h1 .cursor-blink{
+  animation:cursorBlink 1s steps(1) infinite;
+  color:var(--amber-light);
+}
+@keyframes cursorBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+
+.sidebar-nav{
+  flex:1;
+  padding:0 .75rem;
+}
+.nav-label{
+  font-family:var(--font-mono);
+  font-size:.7rem;
+  color:var(--text-muted);
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  padding:0 .5rem;
+  margin-bottom:.5rem;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.6rem .75rem;
+  border-radius:2px;
+  font-family:var(--font-mono);
+  font-size:.9rem;
+  color:var(--text-muted);
+  cursor:pointer;
+  transition:background .15s,color .15s;
+  min-height:44px;
+  text-decoration:none;
+}
+.nav-item:hover{
+  background:rgba(255,140,0,0.06);
+  color:var(--text);
+}
+.nav-item.active{
+  color:var(--amber);
+  background:rgba(255,140,0,0.08);
+  border-left:2px solid var(--amber);
+}
+.nav-item .prompt{color:var(--amber-dim);font-weight:700}
+
+.sidebar-footer{
+  padding:1rem 1.25rem;
+  border-top:1px dashed var(--surface-border);
+}
+.sidebar-footer .company{
+  font-family:var(--font-mono);
+  font-size:.7rem;
+  color:var(--amber-dim);
+  letter-spacing:.25em;
+  text-transform:uppercase;
+}
+.sidebar-footer .timestamp{
+  font-family:var(--font-mono);
+  font-size:.75rem;
+  color:var(--text-muted);
+  margin-top:.35rem;
+}
+
+/* ── RADAR PING ── */
+.radar{
+  width:48px;height:48px;
+  margin:1rem auto .5rem;
+  position:relative;
+  border:1px solid var(--amber-dim);
+  border-radius:50%;
+  overflow:hidden;
+}
+.radar::before{
+  content:'';
+  position:absolute;
+  top:50%;left:50%;
+  width:2px;height:2px;
+  background:var(--amber);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 4px var(--amber);
+}
+.radar-sweep{
+  position:absolute;
+  top:0;left:50%;
+  width:50%;height:50%;
+  transform-origin:bottom left;
+  background:linear-gradient(0deg,rgba(255,140,0,0.3),transparent);
+  animation:radarSweep 3s linear infinite;
+}
+@keyframes radarSweep{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.radar-ring{
+  position:absolute;
+  border:1px solid rgba(255,140,0,0.1);
+  border-radius:50%;
+}
+.radar-ring:nth-child(2){inset:25%}
+.radar-ring:nth-child(3){inset:10%}
+
+/* ── MAIN ── */
+.main{
+  flex:1;
+  padding:2rem 2.5rem;
+  max-width:860px;
+  position:relative;
+  overflow-y:auto;
+}
+
+/* ── HERO / TITLE ── */
+.hero{margin-bottom:2rem}
+.hero-title{
+  font-family:var(--font-pixel);
+  font-size:clamp(1.5rem,4vw,2.25rem);
+  color:var(--amber);
+  letter-spacing:.08em;
+  margin-bottom:.5rem;
+  text-shadow:0 0 12px rgba(255,140,0,0.3);
+  position:relative;
+  display:inline-block;
+}
+.hero-title .glitch-layer{
+  position:absolute;
+  top:0;left:0;
+  width:100%;height:100%;
+  overflow:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+.hero-title .glitch-layer span{
+  display:block;
+  position:absolute;
+  top:0;left:0;
+  white-space:nowrap;
+}
+.hero-title .glitch-layer.g1 span{color:var(--crimson);clip-path:inset(20% 0 60% 0)}
+.hero-title .glitch-layer.g2 span{color:var(--electric);clip-path:inset(50% 0 20% 0)}
+
+.hero-title.glitching .glitch-layer{
+  animation:glitchFlash .15s steps(2) forwards;
+}
+.hero-title.glitching .g1 span{animation:glitchShift1 .15s steps(3) forwards}
+.hero-title.glitching .g2 span{animation:glitchShift2 .15s steps(3) forwards}
+
+@keyframes glitchFlash{0%{opacity:.8}100%{opacity:0}}
+@keyframes glitchShift1{
+  0%{transform:translate(-3px,-1px)}
+  33%{transform:translate(4px,1px)}
+  66%{transform:translate(-2px,0)}
+  100%{transform:translate(0)}
+}
+@keyframes glitchShift2{
+  0%{transform:translate(3px,1px)}
+  33%{transform:translate(-4px,0)}
+  66%{transform:translate(2px,-1px)}
+  100%{transform:translate(0)}
+}
+
+.hero-subtitle{
+  font-family:var(--font-mono);
+  font-size:.8rem;
+  color:var(--text-muted);
+  letter-spacing:.15em;
+  text-transform:uppercase;
+}
+
+/* ── TYPEWRITER ── */
+.typewriter{
+  overflow:hidden;
+  white-space:nowrap;
+  width:0;
+  animation:typewrite 1.2s steps(18) 0.5s forwards;
+}
+@keyframes typewrite{0%{width:0}100%{width:100%}}
+
+/* ── SEARCH ── */
+.search-wrap{
+  position:relative;
+  margin-bottom:2.5rem;
+}
+.search-box{
+  display:flex;
+  align-items:center;
+  background:var(--surface);
+  border:2px solid var(--amber-dim);
+  border-radius:2px;
+  padding:0;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-box:focus-within{
+  border-color:var(--amber);
+  box-shadow:0 0 15px rgba(255,140,0,0.15),inset 0 0 30px rgba(255,140,0,0.03);
+}
+.search-box::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255,140,0,0.015) 2px,
+    rgba(255,140,0,0.015) 4px
+  );
+  pointer-events:none;
+}
+.search-prefix{
+  font-family:var(--font-mono);
+  font-size:.85rem;
+  color:var(--amber-dim);
+  padding:0 .25rem 0 1rem;
+  white-space:nowrap;
+  user-select:none;
+}
+.search-input{
+  flex:1;
+  background:transparent;
+  border:none;
+  outline:none;
+  font-family:var(--font-terminal);
+  font-size:1.15rem;
+  color:var(--text);
+  padding:.85rem .5rem;
+  min-height:48px;
+  caret-color:var(--amber);
+}
+.search-input::placeholder{color:var(--muted)}
+.search-icon{
+  padding:0 1rem;
+  color:var(--amber-dim);
+  display:flex;
+  align-items:center;
+}
+
+/* ── DROPDOWN ── */
+.dropdown{
+  position:absolute;
+  top:calc(100% + 4px);
+  left:0;right:0;
+  background:var(--surface);
+  border:1px solid var(--surface-border);
+  border-radius:2px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  z-index:100;
+  overflow:hidden;
+}
+.dropdown-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.6rem 1rem;
+  border-bottom:1px dashed var(--surface-border);
+}
+.dropdown-label{
+  font-family:var(--font-mono);
+  font-size:.65rem;
+  color:var(--text-muted);
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.dropdown-count{
+  font-family:var(--font-mono);
+  font-size:.65rem;
+  color:var(--amber-dim);
+}
+.dropdown-item{
+  display:flex;
+  align-items:flex-start;
+  gap:.75rem;
+  padding:.75rem 1rem;
+  cursor:pointer;
+  transition:background .12s;
+  min-height:44px;
+  border-bottom:1px solid rgba(255,140,0,0.04);
+}
+.dropdown-item:last-child{border-bottom:none}
+.dropdown-item:hover{background:rgba(255,140,0,0.06)}
+.dropdown-item-icon{
+  width:36px;height:36px;
+  flex-shrink:0;
+  background:rgba(255,140,0,0.08);
+  border:1px solid var(--surface-border);
+  border-radius:2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--font-pixel);
+  font-size:.7rem;
+  color:var(--amber);
+}
+.dropdown-item-text{flex:1;min-width:0}
+.dropdown-item-name{
+  font-family:var(--font-terminal);
+  font-size:1.05rem;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.dropdown-item-addr{
+  font-family:var(--font-mono);
+  font-size:.7rem;
+  color:var(--text-muted);
+  margin-top:.1rem;
+}
+.dropdown-item-meta{
+  font-family:var(--font-mono);
+  font-size:.6rem;
+  color:var(--amber-dim);
+  flex-shrink:0;
+  text-align:right;
+}
+.dropdown-item-rating{
+  color:var(--amber);
+  font-family:var(--font-pixel);
+  font-size:.6rem;
+  letter-spacing:1px;
+}
+
+/* ── SECTION ── */
+.section{margin-bottom:2.5rem}
+.section-header{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  margin-bottom:1rem;
+}
+.section-title{
+  font-family:var(--font-pixel);
+  font-size:.85rem;
+  color:var(--amber);
+  letter-spacing:.1em;
+}
+.section-line{
+  flex:1;
+  height:0;
+  border-top:2px dashed var(--surface-border);
+}
+
+/* ── SURVEILLANCE CARD ── */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:1rem;
+}
+.card{
+  background:var(--surface);
+  position:relative;
+  padding:1.25rem;
+  cursor:pointer;
+  transition:box-shadow .2s;
+}
+.card::before,.card::after,
+.card .corner-br::before,.card .corner-br::after{
+  content:'';
+  position:absolute;
+  width:12px;height:12px;
+  transition:border-color .2s;
+}
+.card::before{top:0;left:0;border-top:2px solid var(--amber-dim);border-left:2px solid var(--amber-dim)}
+.card::after{top:0;right:0;border-top:2px solid var(--amber-dim);border-right:2px solid var(--amber-dim)}
+.card .corner-br::before{bottom:0;left:0;border-bottom:2px solid var(--amber-dim);border-left:2px solid var(--amber-dim);position:absolute}
+.card .corner-br::after{bottom:0;right:0;border-bottom:2px solid var(--amber-dim);border-right:2px solid var(--amber-dim);position:absolute}
+.card:hover{
+  box-shadow:0 0 20px rgba(255,140,0,0.1);
+}
+.card:hover::before,.card:hover::after,
+.card:hover .corner-br::before,.card:hover .corner-br::after{
+  border-color:var(--amber);
+}
+
+.card-name{
+  font-family:var(--font-terminal);
+  font-size:1.15rem;
+  color:var(--text);
+  margin-bottom:.3rem;
+}
+.card-addr{
+  font-family:var(--font-mono);
+  font-size:.7rem;
+  color:var(--text-muted);
+  margin-bottom:.5rem;
+}
+.card-rating{
+  font-family:var(--font-pixel);
+  font-size:.6rem;
+  color:var(--amber);
+  letter-spacing:2px;
+}
+.card-tag{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:.6rem;
+  color:var(--electric);
+  border:1px solid rgba(65,105,225,0.3);
+  padding:.1rem .4rem;
+  margin-top:.5rem;
+  border-radius:1px;
+  letter-spacing:.05em;
+}
+
+/* ── RECENT LIST ── */
+.recent-list{display:flex;flex-direction:column;gap:.5rem}
+.recent-item{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  padding:.65rem .75rem;
+  background:var(--surface);
+  border-left:2px solid var(--surface-border);
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+  min-height:44px;
+}
+.recent-item:hover{
+  border-left-color:var(--amber);
+  background:rgba(255,140,0,0.04);
+}
+.recent-item-time{
+  font-family:var(--font-mono);
+  font-size:.6rem;
+  color:var(--amber-dim);
+  white-space:nowrap;
+  min-width:60px;
+}
+.recent-item-name{
+  font-family:var(--font-terminal);
+  font-size:1rem;
+  color:var(--text);
+  flex:1;
+}
+.recent-item-cat{
+  font-family:var(--font-mono);
+  font-size:.6rem;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+
+/* ── STATUS BAR ── */
+.status-bar{
+  display:flex;
+  align-items:center;
+  gap:1.5rem;
+  padding:.75rem 0;
+  border-top:1px dashed var(--surface-border);
+  margin-top:2rem;
+  flex-wrap:wrap;
+}
+.status-item{
+  font-family:var(--font-mono);
+  font-size:.65rem;
+  color:var(--text-muted);
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+  letter-spacing:.05em;
+}
+.status-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--amber);
+  box-shadow:0 0 6px var(--amber);
+  animation:statusPulse 2s ease-in-out infinite;
+}
+.status-dot.red{background:var(--crimson);box-shadow:0 0 6px var(--crimson)}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── DECODE ANIMATION ── */
+.decode{opacity:0;animation:fadeSlideIn .4s ease forwards}
+.decode:nth-child(1){animation-delay:.1s}
+.decode:nth-child(2){animation-delay:.2s}
+.decode:nth-child(3){animation-delay:.3s}
+@keyframes fadeSlideIn{
+  0%{opacity:0;transform:translateY(8px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+
+/* ── MOBILE ── */
+.mobile-header{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  padding:1rem 1.25rem;
+  background:var(--surface);
+  border-bottom:1px solid var(--surface-border);
+}
+.mobile-header h1{
+  font-family:var(--font-pixel);
+  font-size:1.25rem;
+  color:var(--amber);
+  letter-spacing:.15em;
+}
+.hamburger{
+  width:44px;height:44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:none;
+  border:1px solid var(--surface-border);
+  border-radius:2px;
+  cursor:pointer;
+  padding:0;
+}
+.hamburger span{
+  display:block;
+  width:18px;height:2px;
+  background:var(--amber);
+}
+
+@media(max-width:768px){
+  .sidebar{
+    position:fixed;
+    left:-260px;
+    top:0;bottom:0;
+    z-index:200;
+    transition:left .3s ease;
+    width:260px;
+  }
+  .sidebar.open{left:0}
+  .sidebar-overlay{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.6);
+    z-index:199;
+  }
+  .sidebar-overlay.open{display:block}
+  .mobile-header{display:flex}
+  .main{padding:1.5rem 1rem}
+  .card-grid{grid-template-columns:1fr}
+}
+
+/* ── REDUCED MOTION ── */
+@media(prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  .rain{display:none}
+  .radar-sweep{animation:none}
+  .hero-title.glitching .glitch-layer,
+  .hero-title.glitching .g1 span,
+  .hero-title.glitching .g2 span{animation:none}
+  .typewriter{width:100%;animation:none}
+  .decode{animation:none;opacity:1}
+  .sidebar-logo h1 .cursor-blink{animation:none;opacity:1}
+  @keyframes vignettePulse{0%,100%{opacity:1}}
+  @keyframes statusPulse{0%,100%{opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<!-- ATMOSPHERIC LAYERS -->
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="rain" aria-hidden="true" id="rain"></div>
+<div class="watermark" aria-hidden="true">RESTRICTED ACCESS</div>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <h1>CINCO</h1>
+  <button class="hamburger" aria-label="Open menu" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <h1>CINCO<span class="cursor-blink">_</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">// directory</div>
+      <a href="#" class="nav-item active">
+        <span class="prompt">&gt;</span> /search
+      </a>
+      <a href="#" class="nav-item">
+        <span class="prompt">&gt;</span> /contacts
+      </a>
+      <a href="#" class="nav-item">
+        <span class="prompt">&gt;</span> /bookmarks
+      </a>
+      <a href="#" class="nav-item">
+        <span class="prompt">&gt;</span> /settings
+      </a>
+    </nav>
+
+    <!-- RADAR -->
+    <div class="radar" aria-hidden="true">
+      <div class="radar-sweep"></div>
+      <div class="radar-ring"></div>
+      <div class="radar-ring"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="company">ElevenYellow</div>
+      <div class="timestamp" id="timestamp">2026-03-19 00:00:00</div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h2 class="hero-title" id="heroTitle">
+        <span class="typewriter" id="heroText">FIND A BUSINESS</span>
+        <div class="glitch-layer g1" aria-hidden="true"><span>FIND A BUSINESS</span></div>
+        <div class="glitch-layer g2" aria-hidden="true"><span>FIND A BUSINESS</span></div>
+      </h2>
+      <p class="hero-subtitle">Searching the grid — all sectors unlocked</p>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-prefix">[QUERY]&gt;</span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Enter search target..."
+          aria-label="Search businesses"
+          value="noodle"
+        >
+        <div class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="10" cy="10" r="7"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+        </div>
+      </div>
+
+      <!-- DROPDOWN RESULTS -->
+      <div class="dropdown" role="listbox" aria-label="Search results">
+        <div class="dropdown-header">
+          <span class="dropdown-label">// search results</span>
+          <span class="dropdown-count">4 targets located</span>
+        </div>
+        <div class="dropdown-item decode" role="option">
+          <div class="dropdown-item-icon">N</div>
+          <div class="dropdown-item-text">
+            <div class="dropdown-item-name">Neon Noodle House</div>
+            <div class="dropdown-item-addr">1247 Kowloon St, Sector 7 — 0.3 mi</div>
+          </div>
+          <div class="dropdown-item-meta">
+            <div class="dropdown-item-rating">★★★★☆</div>
+            <div>4.2</div>
+          </div>
+        </div>
+        <div class="dropdown-item decode" role="option">
+          <div class="dropdown-item-icon">R</div>
+          <div class="dropdown-item-text">
+            <div class="dropdown-item-name">Rain District Ramen</div>
+            <div class="dropdown-item-addr">88 Blade Row, Lower East — 0.7 mi</div>
+          </div>
+          <div class="dropdown-item-meta">
+            <div class="dropdown-item-rating">★★★★★</div>
+            <div>4.8</div>
+          </div>
+        </div>
+        <div class="dropdown-item decode" role="option">
+          <div class="dropdown-item-icon">K</div>
+          <div class="dropdown-item-text">
+            <div class="dropdown-item-name">Kogane Noodle Bar</div>
+            <div class="dropdown-item-addr">5-12 Akira Blvd, Midtown — 1.2 mi</div>
+          </div>
+          <div class="dropdown-item-meta">
+            <div class="dropdown-item-rating">★★★★☆</div>
+            <div>4.0</div>
+          </div>
+        </div>
+        <div class="dropdown-item decode" role="option">
+          <div class="dropdown-item-icon">T</div>
+          <div class="dropdown-item-text">
+            <div class="dropdown-item-name">The Wok Terminal</div>
+            <div class="dropdown-item-addr">302 Overflow Ave, Port District — 2.1 mi</div>
+          </div>
+          <div class="dropdown-item-meta">
+            <div class="dropdown-item-rating">★★★☆☆</div>
+            <div>3.5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED PLACES -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Saved Places</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <div class="card decode">
+          <div class="corner-br"></div>
+          <div class="card-name">Deckard's Coffee</div>
+          <div class="card-addr">1019 Tyrell Plaza, Upper Grid</div>
+          <div class="card-rating">★★★★★</div>
+          <div class="card-tag">CAFE</div>
+        </div>
+        <div class="card decode">
+          <div class="corner-br"></div>
+          <div class="card-name">Zhora Dry Cleaners</div>
+          <div class="card-addr">77 Replicant Row, Zone 6</div>
+          <div class="card-rating">★★★★☆</div>
+          <div class="card-tag">SERVICES</div>
+        </div>
+        <div class="card decode">
+          <div class="corner-br"></div>
+          <div class="card-name">Batty's Auto Repair</div>
+          <div class="card-addr">2049 Tannhäuser Gate Rd</div>
+          <div class="card-rating">★★★★☆</div>
+          <div class="card-tag">AUTOMOTIVE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-title">Recent</span>
+        <div class="section-line"></div>
+      </div>
+      <div class="recent-list">
+        <div class="recent-item decode">
+          <span class="recent-item-time">14:32</span>
+          <span class="recent-item-name">Spinner Repair Co.</span>
+          <span class="recent-item-cat">automotive</span>
+        </div>
+        <div class="recent-item decode">
+          <span class="recent-item-time">11:07</span>
+          <span class="recent-item-name">Off-World Travel Agency</span>
+          <span class="recent-item-cat">travel</span>
+        </div>
+        <div class="recent-item decode">
+          <span class="recent-item-time">09:48</span>
+          <span class="recent-item-name">Voight-Kampff Testing Lab</span>
+          <span class="recent-item-cat">medical</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot"></span>
+        CONNECTED
+      </div>
+      <div class="status-item">
+        LAT 34.0522° N — LNG 118.2437° W
+      </div>
+      <div class="status-item">
+        SECTOR 7G
+      </div>
+      <div class="status-item">
+        <span class="status-dot red"></span>
+        ENCRYPTION ACTIVE
+      </div>
+      <div class="status-item" id="statusTime">
+        00:00:00 PST
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  // Timestamp
+  function updateTime(){
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,'0');
+    const ts=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    document.getElementById('timestamp').textContent=ts;
+    const st=`${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} PST`;
+    document.getElementById('statusTime').textContent=st;
+  }
+  updateTime();
+  setInterval(updateTime,1000);
+
+  // Rain
+  const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prefersReduced){
+    const rain=document.getElementById('rain');
+    const count=60;
+    for(let i=0;i<count;i++){
+      const drop=document.createElement('div');
+      drop.className='rain-drop';
+      drop.style.left=Math.random()*100+'%';
+      drop.style.height=(Math.random()*60+20)+'px';
+      drop.style.animationDuration=(Math.random()*1.5+0.8)+'s';
+      drop.style.animationDelay=(Math.random()*2)+'s';
+      drop.style.opacity=Math.random()*0.4+0.1;
+      rain.appendChild(drop);
+    }
+  }
+
+  // Glitch effect on title
+  if(!prefersReduced){
+    const title=document.getElementById('heroTitle');
+    function triggerGlitch(){
+      title.classList.add('glitching');
+      setTimeout(()=>title.classList.remove('glitching'),200);
+      const next=5000+Math.random()*3000;
+      setTimeout(triggerGlitch,next);
+    }
+    setTimeout(triggerGlitch,3000);
+  }
+
+  // Decode effect - scramble text then resolve
+  if(!prefersReduced){
+    const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*';
+    document.querySelectorAll('.dropdown-item-name, .card-name, .recent-item-name').forEach((el,i)=>{
+      const original=el.textContent;
+      const delay=200+i*120;
+      el.textContent=original.split('').map(c=>c===' '?' ':chars[Math.floor(Math.random()*chars.length)]).join('');
+      setTimeout(()=>{
+        let step=0;
+        const interval=setInterval(()=>{
+          step++;
+          el.textContent=original.split('').map((c,j)=>{
+            if(c===' ')return ' ';
+            return j<step*2?c:chars[Math.floor(Math.random()*chars.length)];
+          }).join('');
+          if(step*2>=original.length){
+            clearInterval(interval);
+            el.textContent=original;
+          }
+        },30);
+      },delay);
+    });
+  }
+
+  // Mobile sidebar toggle
+  window.toggleSidebar=function(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+  };
+})();
+</script>
+</body>
+</html>

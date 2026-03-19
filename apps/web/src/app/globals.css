@@ -1,0 +1,477 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Cinco Design System — Pixel Noir
+   8-bit cyberpunk dystopian · amber neon on black · film noir
+   ============================================================ */
+
+@theme {
+	/* ----------------------------------------------------------
+	   Core Palette — Noir
+	   ---------------------------------------------------------- */
+	--color-primary: #ff8c00;
+	--color-primary-foreground: #050505;
+	--color-foreground: #f5e6c8;
+	--color-background: #050505;
+	--color-page-background: #050505;
+
+	/* ----------------------------------------------------------
+	   Surfaces
+	   ---------------------------------------------------------- */
+	--color-card: #0c0a08;
+	--color-card-foreground: #f5e6c8;
+	--color-secondary: #1a1510;
+	--color-secondary-foreground: #f5e6c8;
+	--color-muted: #1a1510;
+	--color-muted-foreground: #8a7a62;
+	--color-accent: rgba(255, 140, 0, 0.08);
+	--color-accent-foreground: #ffaa33;
+	--color-border: #2a2015;
+	--color-input: #2a2015;
+	--color-ring: #ff8c00;
+	--color-surface-border: #2a2015;
+
+	/* ----------------------------------------------------------
+	   Semantic Colors
+	   ---------------------------------------------------------- */
+	--color-destructive: #dc143c;
+	--color-destructive-foreground: #f5e6c8;
+	--color-crimson: #dc143c;
+	--color-electric: #4169e1;
+	--color-amber: #ff8c00;
+	--color-amber-light: #ffaa33;
+	--color-amber-dim: #7a4400;
+	--color-star: #ff8c00;
+	--color-star-empty: #2a2015;
+
+	/* ----------------------------------------------------------
+	   Chart Colors
+	   ---------------------------------------------------------- */
+	--color-chart-1: #ff8c00;
+	--color-chart-2: #dc143c;
+	--color-chart-3: #4169e1;
+	--color-chart-4: #ffaa33;
+	--color-chart-5: #7a4400;
+
+	/* ----------------------------------------------------------
+	   Sidebar Colors
+	   ---------------------------------------------------------- */
+	--color-sidebar: #0c0a08;
+	--color-sidebar-foreground: #f5e6c8;
+	--color-sidebar-primary: #ff8c00;
+	--color-sidebar-primary-foreground: #050505;
+	--color-sidebar-accent: rgba(255, 140, 0, 0.08);
+	--color-sidebar-accent-foreground: #ffaa33;
+	--color-sidebar-border: #2a2015;
+
+	/* ----------------------------------------------------------
+	   Border Radius — sharp/angular, minimal
+	   ---------------------------------------------------------- */
+	--radius-xs: 1px;
+	--radius-sm: 2px;
+	--radius-md: 2px;
+	--radius-lg: 2px;
+	--radius-xl: 2px;
+
+	/* ----------------------------------------------------------
+	   Font Families
+	   ---------------------------------------------------------- */
+	--font-sans: var(--font-vt323), "VT323", monospace;
+	--font-mono: var(--font-share-tech-mono), "Share Tech Mono", monospace;
+	--font-display: var(--font-silkscreen), "Silkscreen", cursive;
+
+	/* ----------------------------------------------------------
+	   Shadows — noir-tinted
+	   ---------------------------------------------------------- */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+	--shadow-md: 0 2px 8px rgba(0, 0, 0, 0.7);
+	--shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.8);
+	--shadow-toast: 0 1px 3px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
+	--shadow-neon: 0 0 15px rgba(255, 140, 0, 0.15), inset 0 0 30px rgba(255, 140, 0, 0.03);
+
+	/* ----------------------------------------------------------
+	   Animations
+	   ---------------------------------------------------------- */
+	--animate-fade-up: fade-up 0.4s ease both;
+	--animate-fade-down-out: fade-down-out 0.3s ease both;
+	--animate-fade-in-scale: fade-in-scale 0.4s ease both;
+	--animate-cursor-blink: cursor-blink 1s steps(1) infinite;
+	--animate-spin: spin 1s linear infinite;
+	--animate-spin-reverse: spin-reverse 1s linear infinite;
+	--animate-grain-shift: grain-shift 0.4s steps(4) infinite;
+	--animate-rain-fall: rain-fall linear infinite;
+	--animate-radar-sweep: radar-sweep 3s linear infinite;
+	--animate-vignette-pulse: vignette-pulse 8s ease-in-out infinite;
+	--animate-status-pulse: status-pulse 2s ease-in-out infinite;
+	--animate-glitch-flash: glitch-flash 0.15s steps(2) forwards;
+}
+
+/* ==============================================================
+   Keyframes
+   ============================================================== */
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes fade-down-out {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+@keyframes fade-in-scale {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes cursor-blink {
+	0%,
+	50% {
+		opacity: 1;
+	}
+	51%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes grain-shift {
+	0% {
+		transform: translate(0, 0);
+	}
+	25% {
+		transform: translate(-2px, 1px);
+	}
+	50% {
+		transform: translate(1px, -1px);
+	}
+	75% {
+		transform: translate(-1px, 2px);
+	}
+	100% {
+		transform: translate(2px, 0);
+	}
+}
+
+@keyframes rain-fall {
+	0% {
+		transform: translateY(-100vh);
+	}
+	100% {
+		transform: translateY(100vh);
+	}
+}
+
+@keyframes radar-sweep {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes vignette-pulse {
+	0%,
+	100% {
+		opacity: 0.9;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes status-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@keyframes glitch-flash {
+	0% {
+		opacity: 0.8;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes glitch-shift-1 {
+	0% {
+		transform: translate(-3px, -1px);
+	}
+	33% {
+		transform: translate(4px, 1px);
+	}
+	66% {
+		transform: translate(-2px, 0);
+	}
+	100% {
+		transform: translate(0);
+	}
+}
+
+@keyframes glitch-shift-2 {
+	0% {
+		transform: translate(3px, 1px);
+	}
+	33% {
+		transform: translate(-4px, 0);
+	}
+	66% {
+		transform: translate(2px, -1px);
+	}
+	100% {
+		transform: translate(0);
+	}
+}
+
+@keyframes spin {
+	from {
+		transform: rotate(0deg);
+	}
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes spin-reverse {
+	from {
+		transform: rotate(360deg);
+	}
+	to {
+		transform: rotate(0deg);
+	}
+}
+
+/* ==============================================================
+   Base Layer
+   ============================================================== */
+
+@layer base {
+	*,
+	*::before,
+	*::after {
+		border-color: var(--color-border);
+	}
+
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
+	body {
+		font-family: var(--font-sans);
+		font-size: 1.125rem;
+		background-color: var(--color-page-background);
+		color: var(--color-foreground);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		line-height: 1.5;
+	}
+
+	::selection {
+		background-color: var(--color-primary);
+		color: var(--color-primary-foreground);
+	}
+}
+
+/* ==============================================================
+   Staggered Animation Utilities
+   ============================================================== */
+
+@utility stagger-fade-up {
+	animation: fade-up 0.4s ease both;
+	animation-delay: calc(min(var(--stagger-index, 0), 6) * 80ms);
+}
+
+@utility stagger-fade-in-scale {
+	animation: fade-in-scale 0.4s ease both;
+	animation-delay: calc(min(var(--stagger-index, 0), 6) * 80ms);
+}
+
+/* ==============================================================
+   Atmospheric Overlays — Film Grain & Vignette
+   ============================================================== */
+
+@utility noir-grain {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	opacity: 0.06;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 128px 128px;
+	animation: grain-shift 0.4s steps(4) infinite;
+}
+
+@utility noir-vignette {
+	position: fixed;
+	inset: 0;
+	z-index: 9998;
+	pointer-events: none;
+	background: radial-gradient(
+		ellipse at center,
+		transparent 40%,
+		rgba(0, 0, 0, 0.55) 100%
+	);
+	animation: vignette-pulse 8s ease-in-out infinite;
+}
+
+@utility noir-watermark {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%) rotate(-35deg);
+	font-family: var(--font-display);
+	font-size: clamp(3rem, 8vw, 7rem);
+	color: var(--color-crimson);
+	opacity: 0.025;
+	white-space: nowrap;
+	letter-spacing: 0.5em;
+	pointer-events: none;
+	z-index: 1;
+	user-select: none;
+}
+
+/* ==============================================================
+   Rain Drops
+   ============================================================== */
+
+@utility noir-rain-container {
+	position: fixed;
+	inset: 0;
+	z-index: 9997;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+/* ==============================================================
+   Neon Glow Effects
+   ============================================================== */
+
+@utility text-neon-glow {
+	text-shadow: 0 0 10px rgba(255, 140, 0, 0.4), 0 0 30px rgba(255, 140, 0, 0.15);
+}
+
+@utility neon-border-glow {
+	box-shadow: 0 0 15px rgba(255, 140, 0, 0.15), inset 0 0 30px rgba(255, 140, 0, 0.03);
+}
+
+@utility neon-border-glow-hover {
+	box-shadow: 0 0 20px rgba(255, 140, 0, 0.25), inset 0 0 30px rgba(255, 140, 0, 0.05);
+}
+
+/* ==============================================================
+   Surveillance Corner Brackets (for cards)
+   ============================================================== */
+
+@utility surveillance-corners {
+	position: relative;
+}
+
+/* ==============================================================
+   Scanline Effect Inside Elements
+   ============================================================== */
+
+@utility scanlines {
+	background-image: repeating-linear-gradient(
+		0deg,
+		transparent,
+		transparent 2px,
+		rgba(255, 140, 0, 0.015) 2px,
+		rgba(255, 140, 0, 0.015) 4px
+	);
+}
+
+/* ==============================================================
+   Dashed Noir Dividers
+   ============================================================== */
+
+@utility noir-divider {
+	border-top: 2px dashed var(--color-surface-border);
+}
+
+/* ==============================================================
+   Status Dot (pulsing)
+   ============================================================== */
+
+@utility status-dot-amber {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--color-amber);
+	box-shadow: 0 0 6px var(--color-amber);
+	animation: status-pulse 2s ease-in-out infinite;
+}
+
+@utility status-dot-red {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--color-crimson);
+	box-shadow: 0 0 6px var(--color-crimson);
+	animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* ==============================================================
+   Scrollbar Styling
+   ============================================================== */
+
+@layer base {
+	::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: #2a2015;
+		border-radius: 1px;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: #7a4400;
+	}
+}
+
+/* ==============================================================
+   Reduced Motion
+   ============================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
