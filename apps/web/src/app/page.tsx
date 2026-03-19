@@ -220,13 +220,19 @@ export default function SearchPage() {
 						</p>
 					</div>
 
-				{/* Search */}
-				<div className="stagger-fade-up relative z-30" style={{ "--stagger-index": 1 } as React.CSSProperties}>
-					<PlaceSearch onSelect={handleSelect} />
-				</div>
+					{/* Search */}
+					<div
+						className="stagger-fade-up relative z-30"
+						style={{ "--stagger-index": 1 } as React.CSSProperties}
+					>
+						<PlaceSearch onSelect={handleSelect} />
+					</div>
 
-				{/* Bookmarked Locations — always visible */}
-				<div className="stagger-fade-up relative z-10" style={{ "--stagger-index": 2 } as React.CSSProperties}>
+					{/* Bookmarked Locations — always visible */}
+					<div
+						className="stagger-fade-up relative z-10"
+						style={{ "--stagger-index": 2 } as React.CSSProperties}
+					>
 						<SectionHeader marker="SEC-01" title="SAVED PLACES" />
 						{hasBookmarks ? (
 							<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -261,8 +267,11 @@ export default function SearchPage() {
 						)}
 					</div>
 
-				{/* Recent Scans — always visible */}
-				<div className="stagger-fade-up relative z-10" style={{ "--stagger-index": 3 } as React.CSSProperties}>
+					{/* Recent Scans — always visible */}
+					<div
+						className="stagger-fade-up relative z-10"
+						style={{ "--stagger-index": 3 } as React.CSSProperties}
+					>
 						<SectionHeader marker="SEC-02" title="RECENT SCANS" />
 						{hasHistory ? (
 							<div className="flex flex-col gap-2">
@@ -315,8 +324,11 @@ export default function SearchPage() {
 						)}
 					</div>
 
-				{/* Operational Guide — always visible */}
-				<div className="stagger-fade-up relative z-10" style={{ "--stagger-index": 4 } as React.CSSProperties}>
+					{/* Operational Guide — always visible */}
+					<div
+						className="stagger-fade-up relative z-10"
+						style={{ "--stagger-index": 4 } as React.CSSProperties}
+					>
 						<SectionHeader marker="SEC-03" title="OPERATIONAL GUIDE" />
 						<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 							<OpStep

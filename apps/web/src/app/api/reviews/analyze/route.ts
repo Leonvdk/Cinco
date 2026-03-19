@@ -22,7 +22,8 @@ export async function POST(request: Request) {
 	if (!apiKey) {
 		return NextResponse.json(
 			{
-				error: "OpenAI API key is missing. Add OPENAI_API_KEY to your .env.local file. Get one at platform.openai.com/api-keys.",
+				error:
+					"OpenAI API key is missing. Add OPENAI_API_KEY to your .env.local file. Get one at platform.openai.com/api-keys.",
 			},
 			{ status: 500 },
 		);
@@ -41,7 +42,10 @@ export async function POST(request: Request) {
 	const { placeName, reviews } = body;
 	if (!reviews || !Array.isArray(reviews) || reviews.length === 0) {
 		return NextResponse.json(
-			{ error: "No reviews to analyze. The place needs to have Google reviews before topic extraction works." },
+			{
+				error:
+					"No reviews to analyze. The place needs to have Google reviews before topic extraction works.",
+			},
 			{ status: 400 },
 		);
 	}
@@ -115,7 +119,8 @@ export async function POST(request: Request) {
 			console.error("Failed to parse AI response:", content);
 			return NextResponse.json(
 				{
-					error: "OpenAI returned malformed JSON — the model response could not be parsed. This is usually transient; try again.",
+					error:
+						"OpenAI returned malformed JSON — the model response could not be parsed. This is usually transient; try again.",
 				},
 				{ status: 502 },
 			);

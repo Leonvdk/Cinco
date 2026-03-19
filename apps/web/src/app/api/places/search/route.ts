@@ -17,7 +17,8 @@ export async function POST(request: Request) {
 	if (!apiKey) {
 		return NextResponse.json(
 			{
-				error: "Google Places API key is missing. Add GOOGLE_PLACES_API_KEY to your .env.local file. Get one at console.cloud.google.com — enable the 'Places API (New)'.",
+				error:
+					"Google Places API key is missing. Add GOOGLE_PLACES_API_KEY to your .env.local file. Get one at console.cloud.google.com — enable the 'Places API (New)'.",
 			},
 			{ status: 500 },
 		);

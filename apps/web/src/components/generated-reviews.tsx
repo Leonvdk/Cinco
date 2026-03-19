@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/ui/star-rating";
 import type { GeneratedReview, Review } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Check, ClipboardList, Copy, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Check, ClipboardList, Copy, Eye, EyeOff, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ShareButton } from "./share-button";
+import { ShareButton, formatReviewsForShare } from "./share-button";
 
 const TONE_COLORS: Record<string, string> = {
 	enthusiastic: "bg-amber/15 text-amber",
@@ -26,19 +26,29 @@ interface GeneratedReviewsProps {
 	reviews: GeneratedReview[];
 	originalReviews?: Review[];
 	onRegenerate?: (id: string) => void;
+	onRemove?: (id: string) => void;
 	regeneratingId?: string | null;
+	businessName?: string;
+	businessUrl?: string;
 }
 
 export function GeneratedReviews({
 	reviews,
 	originalReviews,
 	onRegenerate,
+	onRemove,
 	regeneratingId,
+	businessName,
+	businessUrl,
 }: GeneratedReviewsProps) {
 	const [copiedId, setCopiedId] = useState<string | null>(null);
 	const [showComparison, setShowComparison] = useState(false);
 
 	async function copyReview(review: GeneratedReview) {
+		if (!review.text) {
+			toast("Rating-only review — nothing to copy");
+			return;
+		}
 		await navigator.clipboard.writeText(review.text);
 		setCopiedId(review.id);
 		toast.success("Review copied to clipboard");
@@ -46,10 +56,8 @@ export function GeneratedReviews({
 	}
 
 	async function copyAll() {
-		const allText = reviews
-			.map((r, i) => `Review ${i + 1} (by ${r.persona}, ${r.tone}):\n${r.text}`)
-			.join("\n\n---\n\n");
-		await navigator.clipboard.writeText(allText);
+		const formatted = formatReviewsForShare(reviews, businessName, businessUrl);
+		await navigator.clipboard.writeText(formatted);
 		toast.success(`${reviews.length} reviews copied to clipboard`);
 	}
 
@@ -73,6 +81,12 @@ export function GeneratedReviews({
 							<span className="hidden sm:inline">Compare</span>
 						</Button>
 					)}
+					<ShareButton
+						reviews={reviews}
+						businessName={businessName}
+						businessUrl={businessUrl}
+						label="Share All"
+					/>
 					<Button size="sm" variant="outline" onClick={copyAll} className="gap-1.5">
 						<ClipboardList size={14} />
 						Copy All
@@ -114,7 +128,7 @@ export function GeneratedReviews({
 						)}
 						style={{ "--stagger-index": index } as React.CSSProperties}
 					>
-						<div className="mb-3 flex items-start justify-between gap-2">
+						<div className={cn("flex items-start justify-between gap-2", review.text && "mb-3")}>
 							<div className="flex items-center gap-3">
 								<div className="flex h-8 w-8 shrink-0 items-center justify-center border border-surface-border bg-[rgba(255,140,0,0.08)] font-display text-[0.65rem] text-primary">
 									{review.persona.charAt(0).toUpperCase()}
@@ -123,19 +137,25 @@ export function GeneratedReviews({
 									<span className="font-sans text-[0.95rem] text-foreground">{review.persona}</span>
 									<div className="flex items-center gap-2">
 										<StarRating rating={review.rating} size={12} />
-										<span
-											className={cn(
-												"px-2 py-0.5 font-mono text-[0.6rem]",
-												getToneStyle(review.tone),
-											)}
-										>
-											{review.tone}
-										</span>
+										{review.text ? (
+											<span
+												className={cn(
+													"px-2 py-0.5 font-mono text-[0.6rem]",
+													getToneStyle(review.tone),
+												)}
+											>
+												{review.tone}
+											</span>
+										) : (
+											<span className="px-2 py-0.5 font-mono text-[0.6rem] bg-secondary text-muted-foreground">
+												rating only
+											</span>
+										)}
 									</div>
 								</div>
 							</div>
 							<div className="flex items-center gap-1">
-								{onRegenerate && (
+								{review.text && onRegenerate && (
 									<button
 										type="button"
 										onClick={() => onRegenerate(review.id)}
@@ -149,29 +169,49 @@ export function GeneratedReviews({
 										/>
 									</button>
 								)}
-								<ShareButton text={review.text} />
-								<button
-									type="button"
-									onClick={() => copyReview(review)}
-									className="flex h-8 items-center gap-1.5 px-2.5 font-mono text-[0.65rem] text-muted-foreground transition-colors hover:bg-[rgba(255,140,0,0.06)] hover:text-foreground"
-								>
-									{copiedId === review.id ? (
-										<>
-											<Check size={13} className="text-amber-light" />
-											<span className="text-amber-light">Copied</span>
-										</>
-									) : (
-										<>
-											<Copy size={13} />
-											<span className="hidden sm:inline">Copy</span>
-										</>
-									)}
-								</button>
+								{review.text && (
+									<ShareButton
+										reviews={[review]}
+										businessName={businessName}
+										businessUrl={businessUrl}
+									/>
+								)}
+								{review.text && (
+									<button
+										type="button"
+										onClick={() => copyReview(review)}
+										className="flex h-8 items-center gap-1.5 px-2.5 font-mono text-[0.65rem] text-muted-foreground transition-colors hover:bg-[rgba(255,140,0,0.06)] hover:text-foreground"
+									>
+										{copiedId === review.id ? (
+											<>
+												<Check size={13} className="text-amber-light" />
+												<span className="text-amber-light">Copied</span>
+											</>
+										) : (
+											<>
+												<Copy size={13} />
+												<span className="hidden sm:inline">Copy</span>
+											</>
+										)}
+									</button>
+								)}
+								{onRemove && (
+									<button
+										type="button"
+										onClick={() => onRemove(review.id)}
+										className="flex h-8 items-center px-2 text-muted-foreground/40 transition-colors hover:bg-crimson/10 hover:text-crimson sm:opacity-0 sm:group-hover:opacity-100"
+										title="Remove this review"
+									>
+										<Trash2 size={13} />
+									</button>
+								)}
 							</div>
 						</div>
-						<p className="max-w-prose font-sans text-[0.9rem] leading-relaxed text-foreground/80">
-							{review.text}
-						</p>
+						{review.text && (
+							<p className="max-w-prose font-sans text-[0.9rem] leading-relaxed text-foreground/80">
+								{review.text}
+							</p>
+						)}
 					</div>
 				))}
 			</div>

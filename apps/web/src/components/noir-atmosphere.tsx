@@ -6,9 +6,7 @@ function RainDrops() {
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		const prefersReduced = window.matchMedia(
-			"(prefers-reduced-motion: reduce)",
-		).matches;
+		const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		if (prefersReduced || !containerRef.current) return;
 
 		const container = containerRef.current;

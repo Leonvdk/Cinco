@@ -57,8 +57,9 @@ export interface LanguageWeight {
 
 export interface GenerationPreferences {
 	tones: string[];
-	length: "short" | "medium" | "detailed";
+	length: "short" | "medium" | "detailed" | "variable";
 	languages: LanguageWeight[];
+	emptyReviewPercent: number;
 }
 
 export interface GenerationSession {

@@ -87,6 +87,7 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 		tones: [],
 		length: "medium",
 		languages: [{ language: "English", weight: 100 }],
+		emptyReviewPercent: 0,
 	});
 
 	const [showAllReviews, setShowAllReviews] = useState(false);
@@ -97,6 +98,13 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 	const { getTopicsForPlace, saveTopicsForPlace, mergeTopicsForPlace } = usePlaceTopics();
 
 	const bookmarked = isBookmarked(place.placeId);
+
+	// Reset generation state when switching places
+	useEffect(() => {
+		setGeneratedReviews([]);
+		setGenerateError(null);
+		setRegeneratingId(null);
+	}, [place.placeId]);
 
 	// Load saved topics on mount
 	useEffect(() => {
@@ -134,7 +142,6 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 		let cancelled = false;
 		setLoading(true);
 		setError(null);
-		setLoadStep("details");
 
 		apiPost<PlaceDetails>("/api/places/details", { placeId: place.placeId })
 			.then((data) => {
@@ -293,6 +300,11 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 		} finally {
 			setRegeneratingId(null);
 		}
+	}
+
+	function removeReview(id: string) {
+		setGeneratedReviews((prev) => prev.filter((r) => r.id !== id));
+		toast("Review removed");
 	}
 
 	function toggleBookmark() {
@@ -570,14 +582,22 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 										id="review-count"
 										type="range"
 										min={1}
-										max={20}
-										value={reviewCount}
+										max={100}
+										value={Math.min(reviewCount, 100)}
 										onChange={(e) => setReviewCount(Number(e.target.value))}
-										className="h-1.5 w-full cursor-pointer appearance-none bg-secondary accent-primary"
+										className="h-1.5 flex-1 cursor-pointer appearance-none bg-secondary accent-primary"
 									/>
-									<span className="w-6 text-center font-mono text-[0.75rem] font-bold tabular-nums text-foreground">
-										{reviewCount}
-									</span>
+									<input
+										type="number"
+										min={1}
+										max={5000}
+										value={reviewCount}
+										onChange={(e) => {
+											const v = Number(e.target.value);
+											if (v >= 1 && v <= 5000) setReviewCount(v);
+										}}
+										className="w-16 border border-surface-border bg-card px-2 py-1 text-center font-mono text-[0.75rem] font-bold tabular-nums text-foreground"
+									/>
 								</div>
 							</div>
 
@@ -661,7 +681,7 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 									Length
 								</span>
 								<div className="flex gap-1.5">
-									{(["short", "medium", "detailed"] as const).map((len) => (
+									{(["short", "medium", "detailed", "variable"] as const).map((len) => (
 										<button
 											key={len}
 											type="button"
@@ -679,21 +699,53 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 								</div>
 							</div>
 
+							<div className="space-y-1.5">
+								<div className="flex items-center justify-between">
+									<span className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
+										Rating-only reviews
+									</span>
+									<span className="font-mono text-[0.65rem] tabular-nums text-amber-dim">
+										{preferences.emptyReviewPercent}%
+									</span>
+								</div>
+								<input
+									type="range"
+									min={0}
+									max={80}
+									step={5}
+									value={preferences.emptyReviewPercent}
+									onChange={(e) =>
+										setPreferences((p) => ({ ...p, emptyReviewPercent: Number(e.target.value) }))
+									}
+									className="h-1.5 w-full cursor-pointer appearance-none bg-secondary accent-primary"
+								/>
+								<p className="font-mono text-[0.55rem] text-muted-foreground">
+									{preferences.emptyReviewPercent === 0
+										? "All reviews will have text."
+										: `~${Math.round((preferences.emptyReviewPercent / 100) * reviewCount)} of ${reviewCount} reviews will be star-only (no text), like real Google reviews.`}
+								</p>
+							</div>
+
 							{generateError && <ErrorBanner message={generateError} onRetry={generateReviews} />}
 
 							<Button onClick={generateReviews} disabled={generating} className="w-full">
 								{generating ? (
 									<>
 										<Loader2 size={16} className="animate-spin" />
-										Generating...
+										Generating{reviewCount > 20 ? ` (${Math.ceil(reviewCount / 20)} batches)` : ""}...
 									</>
 								) : (
 									<>
 										<Sparkles size={16} />
-										Generate {reviewCount} Reviews
+										Generate {reviewCount.toLocaleString()} Reviews
 									</>
 								)}
 							</Button>
+							{reviewCount > 100 && !generating && (
+								<p className="font-mono text-[0.55rem] text-muted-foreground">
+									Large batches are processed in parallel ({Math.ceil(reviewCount / 20)} API calls). This may take a while and use more API credits.
+								</p>
+							)}
 						</div>
 					</div>
 
@@ -704,7 +756,10 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 								reviews={generatedReviews}
 								originalReviews={details?.reviews}
 								onRegenerate={regenerateSingle}
+								onRemove={removeReview}
 								regeneratingId={regeneratingId}
+								businessName={details?.name || place.name}
+								businessUrl={details?.googleMapsUri}
 							/>
 						)}
 					</div>

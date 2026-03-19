@@ -7,9 +7,10 @@ import { useLocalStorage } from "./use-local-storage";
 const STORAGE_KEY = "cinco-place-topics";
 
 export function usePlaceTopics() {
-	const [topicMap, setTopicMap, mounted] = useLocalStorage<
-		Record<string, SavedTopicEntry>
-	>(STORAGE_KEY, {});
+	const [topicMap, setTopicMap, mounted] = useLocalStorage<Record<string, SavedTopicEntry>>(
+		STORAGE_KEY,
+		{},
+	);
 
 	const getTopicsForPlace = useCallback(
 		(placeId: string): Topic[] => {
@@ -35,15 +36,11 @@ export function usePlaceTopics() {
 	const mergeTopicsForPlace = useCallback(
 		(placeId: string, newTopics: Topic[]): Topic[] => {
 			const existing = topicMap[placeId]?.topics || [];
-			const existingLabels = new Set(
-				existing.map((t) => t.label.toLowerCase()),
-			);
+			const existingLabels = new Set(existing.map((t) => t.label.toLowerCase()));
 
 			const merged = [
 				...existing,
-				...newTopics.filter(
-					(t) => !existingLabels.has(t.label.toLowerCase()),
-				),
+				...newTopics.filter((t) => !existingLabels.has(t.label.toLowerCase())),
 			];
 
 			setTopicMap((prev) => ({

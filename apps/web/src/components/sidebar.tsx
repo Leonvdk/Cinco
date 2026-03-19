@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronsLeft, ChevronsRight, Menu, Search, Users, X } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Menu, Search, Settings, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -195,6 +195,40 @@ export function Sidebar() {
 						})}
 					</ul>
 				</nav>
+
+				{/* Settings — just above radar */}
+				<div className={cn("px-2", collapsed && "lg:px-1.5")}>
+					<div className="group/nav relative">
+						<Link
+							href="/settings"
+							onClick={() => setMobileOpen(false)}
+							className={cn(
+								"flex min-h-[44px] cursor-pointer items-center gap-2 px-3 py-2 font-mono text-[0.9rem] transition-all duration-150",
+								collapsed && "lg:justify-center lg:gap-0 lg:px-0 lg:py-2.5",
+								pathname === "/settings"
+									? "border-l-2 border-primary bg-[rgba(255,140,0,0.08)] text-primary"
+									: "border-l-2 border-transparent text-muted-foreground hover:bg-[rgba(255,140,0,0.06)] hover:text-foreground",
+							)}
+						>
+							<span className={cn("font-bold text-amber-dim", collapsed && "lg:hidden")}>&gt;</span>
+							<span className={cn("whitespace-nowrap", collapsed && "lg:hidden")}>/settings</span>
+							<Settings size={18} className={cn("hidden shrink-0", collapsed && "lg:block")} />
+						</Link>
+
+						{/* Tooltip when collapsed */}
+						<div
+							className={cn(
+								"pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 items-center opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100",
+								collapsed && "lg:flex",
+							)}
+						>
+							<div className="absolute top-1/2 right-full -translate-y-1/2 border-[5px] border-transparent border-r-foreground" />
+							<div className="bg-foreground px-2.5 py-1.5 font-mono text-xs font-medium text-background shadow-lg">
+								/settings
+							</div>
+						</div>
+					</div>
+				</div>
 
 				{/* Radar */}
 				<div className={cn(collapsed && "lg:hidden")}>

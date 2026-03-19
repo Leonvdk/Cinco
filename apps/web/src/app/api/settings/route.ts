@@ -46,9 +46,7 @@ export async function POST(request: Request) {
 
 		const lines = envContent.split("\n");
 		for (const [key, value] of Object.entries(updates)) {
-			const idx = lines.findIndex(
-				(l) => l.startsWith(`${key}=`) || l.startsWith(`${key} =`),
-			);
+			const idx = lines.findIndex((l) => l.startsWith(`${key}=`) || l.startsWith(`${key} =`));
 			const newLine = `${key}=${value}`;
 			if (idx >= 0) {
 				lines[idx] = newLine;
@@ -58,15 +56,19 @@ export async function POST(request: Request) {
 			process.env[key] = value;
 		}
 
-		const cleaned = lines.filter((l) => l.trim() !== "").join("\n") + "\n";
+		const cleaned = `${lines.filter((l) => l.trim() !== "").join("\n")}\n`;
 		await writeFile(ENV_PATH, cleaned, "utf-8");
 
-		return NextResponse.json({ success: true, message: "Settings saved. Keys are active immediately." });
+		return NextResponse.json({
+			success: true,
+			message: "Settings saved. Keys are active immediately.",
+		});
 	} catch (err) {
 		console.error("Failed to write .env.local:", err);
 		return NextResponse.json(
 			{
-				error: "Could not write to .env.local. On Vercel, set environment variables in the dashboard instead.",
+				error:
+					"Could not write to .env.local. On Vercel, set environment variables in the dashboard instead.",
 			},
 			{ status: 500 },
 		);

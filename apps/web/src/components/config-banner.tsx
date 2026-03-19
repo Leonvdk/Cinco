@@ -53,8 +53,7 @@ export function ConfigBanner() {
 				</ul>
 				<p className="mt-1 font-mono text-xs text-muted-foreground">
 					Add {missing.length > 1 ? "them" : "it"} to{" "}
-					<code className="bg-amber/15 px-1 py-0.5">.env.local</code> and restart the dev
-					server.
+					<code className="bg-amber/15 px-1 py-0.5">.env.local</code> and restart the dev server.
 				</p>
 			</div>
 			<button

@@ -53,7 +53,11 @@ export function PlaceSearch({ onSelect }: PlaceSearchProps) {
 		} catch (err) {
 			if (!controller.signal.aborted) {
 				setSuggestions([]);
-				setError(err instanceof Error ? err.message : "Autocomplete request failed — check the browser console for details.");
+				setError(
+					err instanceof Error
+						? err.message
+						: "Autocomplete request failed — check the browser console for details.",
+				);
 			}
 		} finally {
 			if (!controller.signal.aborted) setLoading(false);
@@ -80,7 +84,11 @@ export function PlaceSearch({ onSelect }: PlaceSearchProps) {
 		} catch (err) {
 			if (!controller.signal.aborted) {
 				setFullResults([]);
-				setError(err instanceof Error ? err.message : "Search request failed — check the browser console for details.");
+				setError(
+					err instanceof Error
+						? err.message
+						: "Search request failed — check the browser console for details.",
+				);
 			}
 		} finally {
 			if (!controller.signal.aborted) setLoading(false);
