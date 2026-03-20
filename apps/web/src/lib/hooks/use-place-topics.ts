@@ -1,61 +1,35 @@
 "use client";
 
+import { api } from "@/../convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
 import { useCallback } from "react";
-import type { SavedTopicEntry, Topic } from "../types";
-import { useLocalStorage } from "./use-local-storage";
+import type { Topic } from "../types";
 
-const STORAGE_KEY = "cinco-place-topics";
+/**
+ * Per-place topics hook — queries Convex for topics belonging to `placeId`.
+ * Replaces the old localStorage-based map approach.
+ */
+export function usePlaceTopics(placeId: string) {
+	const rawTopics = useQuery(api.placeTopics.get, { placeId });
+	const saveMutation = useMutation(api.placeTopics.save);
+	const mergeMutation = useMutation(api.placeTopics.merge);
 
-export function usePlaceTopics() {
-	const [topicMap, setTopicMap, mounted] = useLocalStorage<Record<string, SavedTopicEntry>>(
-		STORAGE_KEY,
-		{},
-	);
+	const topics: Topic[] = rawTopics ?? [];
+	const mounted = rawTopics !== undefined;
 
-	const getTopicsForPlace = useCallback(
-		(placeId: string): Topic[] => {
-			return topicMap[placeId]?.topics || [];
+	const saveTopics = useCallback(
+		(nextTopics: Topic[]) => {
+			saveMutation({ placeId, topics: nextTopics });
 		},
-		[topicMap],
+		[placeId, saveMutation],
 	);
 
-	const saveTopicsForPlace = useCallback(
-		(placeId: string, topics: Topic[]) => {
-			setTopicMap((prev) => ({
-				...prev,
-				[placeId]: {
-					placeId,
-					topics,
-					updatedAt: Date.now(),
-				},
-			}));
+	const mergeTopics = useCallback(
+		async (newTopics: Topic[]): Promise<Topic[]> => {
+			return (await mergeMutation({ placeId, newTopics })) ?? [];
 		},
-		[setTopicMap],
+		[placeId, mergeMutation],
 	);
 
-	const mergeTopicsForPlace = useCallback(
-		(placeId: string, newTopics: Topic[]): Topic[] => {
-			const existing = topicMap[placeId]?.topics || [];
-			const existingLabels = new Set(existing.map((t) => t.label.toLowerCase()));
-
-			const merged = [
-				...existing,
-				...newTopics.filter((t) => !existingLabels.has(t.label.toLowerCase())),
-			];
-
-			setTopicMap((prev) => ({
-				...prev,
-				[placeId]: {
-					placeId,
-					topics: merged,
-					updatedAt: Date.now(),
-				},
-			}));
-
-			return merged;
-		},
-		[topicMap, setTopicMap],
-	);
-
-	return { getTopicsForPlace, saveTopicsForPlace, mergeTopicsForPlace, mounted };
+	return { topics, saveTopics, mergeTopics, mounted };
 }

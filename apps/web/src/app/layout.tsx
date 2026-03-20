@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Share_Tech_Mono, Silkscreen, VT323 } from "next/font/google";
 import "./globals.css";
 import { ConfigBanner } from "@/components/config-banner";
+import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { NoirAtmosphere } from "@/components/noir-atmosphere";
 import { Sidebar } from "@/components/sidebar";
 import { Toaster } from "sonner";
@@ -40,15 +41,16 @@ export default function RootLayout({
 			className={`${vt323.variable} ${silkscreen.variable} ${shareTechMono.variable}`}
 		>
 			<body>
-				<NoirAtmosphere />
-				<div className="relative z-2 flex h-dvh overflow-hidden">
-					<Sidebar />
-					<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-						<ConfigBanner />
-						<main className="flex-1 overflow-y-auto">{children}</main>
+				<ConvexClientProvider>
+					<NoirAtmosphere />
+					<div className="relative z-2 flex h-dvh overflow-hidden">
+						<Sidebar />
+						<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+							<ConfigBanner />
+							<main className="flex-1 overflow-y-auto">{children}</main>
+						</div>
 					</div>
-				</div>
-				<Toaster
+					<Toaster
 					position="bottom-center"
 					toastOptions={{
 						style: {
@@ -59,7 +61,8 @@ export default function RootLayout({
 							border: "1px solid #2a2015",
 						},
 					}}
-				/>
+					/>
+				</ConvexClientProvider>
 			</body>
 		</html>
 	);

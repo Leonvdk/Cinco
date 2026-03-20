@@ -9,8 +9,10 @@
 		"clean": "rm -rf .next .turbo node_modules"
 	},
 	"dependencies": {
+		"@convex-dev/auth": "^0.0.91",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
+		"convex": "^1.34.0",
 		"lucide-react": "^0.468.0",
 		"next": "^15.2.4",
 		"react": "^19.0.0",

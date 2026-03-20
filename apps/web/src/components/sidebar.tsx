@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ChevronsLeft, ChevronsRight, Menu, Search, Settings, Users, X } from "lucide-react";
+import { useAuthActions } from "@convex-dev/auth/react";
+import { ChevronsLeft, ChevronsRight, LogOut, Menu, Search, Settings, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navItems: {
@@ -51,6 +52,8 @@ function Timestamp() {
 
 export function Sidebar() {
 	const pathname = usePathname();
+	const router = useRouter();
+	const { signOut } = useAuthActions();
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [collapsed, setCollapsed] = useState(false);
 
@@ -253,6 +256,20 @@ export function Sidebar() {
 					<div className={cn("px-2", collapsed && "lg:hidden")}>
 						<Timestamp />
 					</div>
+					{/* Sign out */}
+					<button
+						type="button"
+						onClick={() => signOut().then(() => router.push("/auth"))}
+						className={cn(
+							"mt-2 hidden w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-muted-foreground/40 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground lg:flex",
+							collapsed ? "justify-center" : "gap-2",
+						)}
+					>
+						<LogOut size={15} />
+						<span className={cn("whitespace-nowrap font-mono text-[11px]", collapsed && "lg:hidden")}>
+							Sign out
+						</span>
+					</button>
 					<button
 						type="button"
 						onClick={toggleCollapsed}

@@ -1,4 +1,6 @@
+import { api } from "@/../convex/_generated/api";
 import { getRateLimitKey, rateLimit } from "@/lib/rate-limit";
+import { ConvexHttpClient } from "convex/browser";
 import { NextResponse } from "next/server";
 
 interface V1Review {
@@ -48,6 +50,12 @@ function deduplicateReviews(reviews: ReturnType<typeof mapV1Review>[]) {
 	});
 }
 
+function getConvexClient(): ConvexHttpClient | null {
+	const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+	if (!url) return null;
+	return new ConvexHttpClient(url);
+}
+
 export async function POST(request: Request) {
 	const ip = getRateLimitKey(request);
 	const limit = rateLimit(`places-details:${ip}`, 30, 60_000);
@@ -87,6 +95,30 @@ export async function POST(request: Request) {
 			{ error: "Missing placeId in request. Select a place from search results first." },
 			{ status: 400 },
 		);
+	}
+
+	// ── Check Convex cache before hitting Google API ──────────────────────
+	const convex = getConvexClient();
+	if (convex) {
+		try {
+			const cached = await convex.query(api.placeCache.get, { placeId });
+			if (cached) {
+				return NextResponse.json({
+					placeId: cached.placeId,
+					name: cached.name,
+					address: cached.address,
+					rating: cached.rating,
+					totalReviews: cached.totalReviews,
+					types: cached.types,
+					website: cached.website,
+					phone: cached.phone,
+					googleMapsUri: cached.googleMapsUri,
+					reviews: cached.reviews,
+				});
+			}
+		} catch {
+			// Cache miss or Convex unavailable — proceed to fetch from Google
+		}
 	}
 
 	try {
@@ -162,6 +194,13 @@ export async function POST(request: Request) {
 			googleMapsUri: place.googleMapsUri || undefined,
 			reviews: mergedReviews,
 		};
+
+		// ── Store in Convex cache asynchronously (fire-and-forget) ────────
+		if (convex) {
+			convex.mutation(api.placeCache.upsert, details).catch(() => {
+				// Non-critical — don't fail the request if cache write fails
+			});
+		}
 
 		return NextResponse.json(details);
 	} catch (err) {

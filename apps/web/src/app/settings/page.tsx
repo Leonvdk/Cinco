@@ -1,5 +1,6 @@
 "use client";
 
+import { api } from "@/../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiGet, apiPost } from "@/lib/api";
@@ -16,6 +17,7 @@ import {
 	Save,
 	Sliders,
 } from "lucide-react";
+import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -45,22 +47,26 @@ export default function SettingsPage() {
 	const [defaultCount, setDefaultCount] = useState(DEFAULT_REVIEW_COUNT);
 	const [autoAnalyze, setAutoAnalyze] = useState(DEFAULT_AUTO_ANALYZE);
 
+	const userSettings = useQuery(api.userSettings.get);
+	const saveSettingsMutation = useMutation(api.userSettings.save);
+	const resetSettingsMutation = useMutation(api.userSettings.reset);
+
+	// Sync Convex settings into local state once loaded
+	useEffect(() => {
+		if (userSettings === undefined) return; // still loading
+		if (userSettings?.defaultReviewCount !== undefined) {
+			setDefaultCount(userSettings.defaultReviewCount);
+		}
+		if (userSettings?.autoAnalyze !== undefined) {
+			setAutoAnalyze(userSettings.autoAnalyze);
+		}
+	}, [userSettings]);
+
 	useEffect(() => {
 		apiGet<SettingsResponse>("/api/settings")
 			.then((data) => setStatus(data))
 			.catch(() => toast.error("Failed to load settings"))
 			.finally(() => setLoading(false));
-
-		try {
-			const saved = localStorage.getItem("cinco-settings");
-			if (saved) {
-				const parsed = JSON.parse(saved);
-				if (typeof parsed.defaultCount === "number") setDefaultCount(parsed.defaultCount);
-				if (typeof parsed.autoAnalyze === "boolean") setAutoAnalyze(parsed.autoAnalyze);
-			}
-		} catch {
-			/* noop */
-		}
 	}, []);
 
 	async function saveApiKeys() {
@@ -90,24 +96,20 @@ export default function SettingsPage() {
 		}
 	}
 
-	function savePreferences() {
+	async function savePreferences() {
 		try {
-			localStorage.setItem("cinco-settings", JSON.stringify({ defaultCount, autoAnalyze }));
+			await saveSettingsMutation({ defaultReviewCount: defaultCount, autoAnalyze });
 			toast.success("Preferences saved");
 		} catch {
 			toast.error("Failed to save preferences");
 		}
 	}
 
-	function resetPreferences() {
+	async function resetPreferences() {
 		setDefaultCount(DEFAULT_REVIEW_COUNT);
 		setAutoAnalyze(DEFAULT_AUTO_ANALYZE);
-		try {
-			localStorage.removeItem("cinco-settings");
-			toast.success("Preferences reset to defaults");
-		} catch {
-			/* noop */
-		}
+		await resetSettingsMutation({});
+		toast.success("Preferences reset to defaults");
 	}
 
 	if (loading) {

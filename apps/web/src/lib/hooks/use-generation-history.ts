@@ -1,39 +1,49 @@
 "use client";
 
+import { api } from "@/../convex/_generated/api";
+import type { Id } from "@/../convex/_generated/dataModel";
+import { useMutation, useQuery } from "convex/react";
 import { useCallback } from "react";
 import type { GenerationSession } from "../types";
-import { useLocalStorage } from "./use-local-storage";
-
-const STORAGE_KEY = "happy-critics-history";
-const MAX_SESSIONS = 20;
 
 export function useGenerationHistory() {
-	const [sessions, setSessions, mounted] = useLocalStorage<GenerationSession[]>(STORAGE_KEY, []);
+	const rawSessions = useQuery(api.generationHistory.list);
+	const saveMutation = useMutation(api.generationHistory.save);
+	const removeMutation = useMutation(api.generationHistory.remove);
+
+	const sessions: GenerationSession[] = (rawSessions ?? []).map((s) => ({
+		id: s._id,
+		placeId: s.placeId,
+		placeName: s.placeName,
+		topics: s.topics,
+		reviews: s.reviews,
+		preferences: s.preferences,
+		createdAt: s.createdAt,
+	}));
+
+	const mounted = rawSessions !== undefined;
 
 	const saveSession = useCallback(
-		(session: Omit<GenerationSession, "id" | "createdAt">) => {
-			const newSession: GenerationSession = {
+		async (session: Omit<GenerationSession, "id" | "createdAt">) => {
+			const id = await saveMutation(session);
+			return {
 				...session,
-				id: `session-${Date.now()}`,
+				id: id as string,
 				createdAt: Date.now(),
-			};
-			setSessions((prev) => [newSession, ...prev].slice(0, MAX_SESSIONS));
-			return newSession;
+			} satisfies GenerationSession;
 		},
-		[setSessions],
+		[saveMutation],
 	);
 
 	const deleteSession = useCallback(
 		(id: string) => {
-			setSessions((prev) => prev.filter((s) => s.id !== id));
+			removeMutation({ id: id as Id<"generationHistory"> });
 		},
-		[setSessions],
+		[removeMutation],
 	);
 
 	const getSessionForPlace = useCallback(
-		(placeId: string) => {
-			return sessions.find((s) => s.placeId === placeId);
-		},
+		(placeId: string) => sessions.find((s) => s.placeId === placeId),
 		[sessions],
 	);
 

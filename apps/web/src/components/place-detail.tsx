@@ -95,7 +95,12 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 	const generatedRef = useRef<HTMLDivElement>(null);
 	const { isBookmarked, addBookmark, removeBookmark } = useBookmarks();
 	const { saveSession } = useGenerationHistory();
-	const { getTopicsForPlace, saveTopicsForPlace, mergeTopicsForPlace } = usePlaceTopics();
+	const {
+		topics: savedTopics,
+		saveTopics,
+		mergeTopics,
+		mounted: topicsMounted,
+	} = usePlaceTopics(place.placeId);
 
 	const bookmarked = isBookmarked(place.placeId);
 
@@ -106,16 +111,17 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 		setRegeneratingId(null);
 	}, [place.placeId]);
 
-	// Load saved topics on mount
+	// Load saved topics from Convex on first mount (once data arrives)
 	useEffect(() => {
-		const saved = getTopicsForPlace(place.placeId);
-		if (saved.length > 0) {
-			setTopics(saved);
+		if (!topicsMounted) return;
+		if (savedTopics.length > 0 && !topicsAnalyzed) {
+			setTopics(savedTopics);
 			setTopicsAnalyzed(true);
 		}
-	}, [place.placeId, getTopicsForPlace]);
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [topicsMounted]);
 
-	// Auto-save topics whenever they change (after initial load)
+	// Auto-save topics to Convex whenever they change (after initial load)
 	const topicsRef = useRef(topics);
 	useEffect(() => {
 		topicsRef.current = topics;
@@ -125,10 +131,10 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 		if (!topicsAnalyzed) return;
 		clearTimeout(saveTopicsTimeout.current);
 		saveTopicsTimeout.current = setTimeout(() => {
-			saveTopicsForPlace(place.placeId, topics);
+			saveTopics(topics);
 		}, 500);
 		return () => clearTimeout(saveTopicsTimeout.current);
-	}, [topics, topicsAnalyzed, place.placeId, saveTopicsForPlace]);
+	}, [topics, topicsAnalyzed, saveTopics]);
 
 	// Step 1: Load basic details
 	useEffect(() => {
@@ -185,9 +191,8 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 					source: "extracted" as const,
 				}));
 
-				const savedTopics = getTopicsForPlace(place.placeId);
 				if (savedTopics.length > 0) {
-					const merged = mergeTopicsForPlace(place.placeId, extracted);
+					const merged = await mergeTopics(extracted);
 					setTopics(merged);
 				} else {
 					setTopics(extracted);
@@ -206,24 +211,16 @@ export function PlaceDetail({ place, onBack }: PlaceDetailProps) {
 				setAnalyzingTopics(false);
 			}
 		},
-		[allReviews, details?.name, place.name, place.placeId, getTopicsForPlace, mergeTopicsForPlace],
+		[allReviews, details?.name, place.name, savedTopics, mergeTopics],
 	);
 
 	// Auto-analyze topics once details load (if no saved topics exist)
 	useEffect(() => {
-		if (topicsAnalyzed || analyzingTopics || !allReviews.length) return;
-		const hasSavedTopics = getTopicsForPlace(place.placeId).length > 0;
-		if (!hasSavedTopics) {
+		if (topicsAnalyzed || analyzingTopics || !allReviews.length || !topicsMounted) return;
+		if (savedTopics.length === 0) {
 			analyzeReviews(allReviews);
 		}
-	}, [
-		allReviews,
-		topicsAnalyzed,
-		analyzingTopics,
-		analyzeReviews,
-		place.placeId,
-		getTopicsForPlace,
-	]);
+	}, [allReviews, topicsAnalyzed, analyzingTopics, analyzeReviews, savedTopics, topicsMounted]);
 
 	function addCustomTopic() {
 		const label = customTopicInput.trim();

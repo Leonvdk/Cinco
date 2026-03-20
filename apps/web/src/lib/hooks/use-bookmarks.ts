@@ -1,45 +1,48 @@
 "use client";
 
+import { api } from "@/../convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
 import { useCallback } from "react";
 import type { BookmarkedPlace, Place } from "../types";
-import { useLocalStorage } from "./use-local-storage";
-
-const STORAGE_KEY = "happy-critics-bookmarks";
 
 export function useBookmarks() {
-	const [bookmarks, setBookmarks, mounted] = useLocalStorage<BookmarkedPlace[]>(STORAGE_KEY, []);
+	const rawBookmarks = useQuery(api.bookmarks.list);
+	const addMutation = useMutation(api.bookmarks.add);
+	const removeMutation = useMutation(api.bookmarks.remove);
+
+	const bookmarks: BookmarkedPlace[] = (rawBookmarks ?? []).map((b) => ({
+		placeId: b.placeId,
+		name: b.name,
+		address: b.address,
+		rating: b.rating,
+		totalReviews: b.totalReviews,
+		bookmarkedAt: b.bookmarkedAt,
+	}));
+
+	const mounted = rawBookmarks !== undefined;
 
 	const addBookmark = useCallback(
 		(place: Place) => {
-			setBookmarks((prev) => {
-				if (prev.some((b) => b.placeId === place.placeId)) return prev;
-				return [
-					...prev,
-					{
-						placeId: place.placeId,
-						name: place.name,
-						address: place.address,
-						rating: place.rating,
-						totalReviews: place.totalReviews,
-						bookmarkedAt: Date.now(),
-					},
-				];
+			addMutation({
+				placeId: place.placeId,
+				name: place.name,
+				address: place.address,
+				rating: place.rating,
+				totalReviews: place.totalReviews,
 			});
 		},
-		[setBookmarks],
+		[addMutation],
 	);
 
 	const removeBookmark = useCallback(
 		(placeId: string) => {
-			setBookmarks((prev) => prev.filter((b) => b.placeId !== placeId));
+			removeMutation({ placeId });
 		},
-		[setBookmarks],
+		[removeMutation],
 	);
 
 	const isBookmarked = useCallback(
-		(placeId: string) => {
-			return bookmarks.some((b) => b.placeId === placeId);
-		},
+		(placeId: string) => bookmarks.some((b) => b.placeId === placeId),
 		[bookmarks],
 	);
 
